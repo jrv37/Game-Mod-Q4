@@ -1,4 +1,4 @@
-// RAVEN BEGIN
+//// RAVEN BEGIN
 // bdube: note that this file is no longer merged with Doom3 updates
 //
 // MERGE_DATE 09/30/2004
@@ -25,6 +25,7 @@
 
 // nrausch: support for direct button input
 #include "../sys/xenon/xen_input.h"
+#include "Player.h"
 #endif
 // RAVEN END
 
@@ -8632,6 +8633,15 @@ void idPlayer::PerformImpulse( int impulse ) {
 	}
 #endif
 //RAVEN END
+
+	void idPlayer::PerformImpulse(int impulse) {
+		switch (impulse) {
+			case IMPULSE_RECRUIT: {
+				AttemptRecruit();
+				break;
+			}
+		}
+	}
 }
    
 /*
@@ -12890,6 +12900,34 @@ void idPlayer::Event_LevelTrigger( void ) {
 			}
 		}
 	}
+}
+
+//==============
+// idPlayer::TryRecruitEnemy
+//==============
+void idPlayer::TryRecruitEnemy(idEntity* target) {
+	if (!target || !target->IsType(idAI::Type)) {
+		gameLocal.Printf("Invalid target for recruitment.\n");
+		return;
+	}
+	
+	idAI* ai = static_cast<idAI*>(target);
+
+	if (ai->health <= 0) {
+		gameLocal.Printf("Target is dead.\n");
+		return;
+	}
+
+	// Only recruit enemies that are below 25% health
+	float hpFraction = (float)ai->health / (float)ai->spawnArgs.GetInt("health", "100");
+	if ( hpFraction > 0.25f ) {
+		gameLocal.Printf("Enemy too healthy to recruit.\n");
+		return;
+	}
+
+	// change allegiance
+	ai->team = team;
+	ai->SetAlly(this);
 }
 
 /*

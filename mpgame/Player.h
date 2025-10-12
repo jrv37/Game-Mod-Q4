@@ -1140,6 +1140,7 @@ private:
 	stateResult_t			State_Legs_Dead					( const stateParms_t& parms );
 	
  	CLASS_STATES_PROTOTYPE( idPlayer );
+	void TryRecruitEnemy(idEntity* target);
 };
 
 ID_INLINE bool idPlayer::IsBeingTalkedTo( void ) {
